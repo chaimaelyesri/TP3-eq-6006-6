@@ -35,4 +35,11 @@ public class AccountResource {
 		AccountDto accountDto = accountService.findAccount(username);
 		return Response.ok(accountDto).build();
 	}
+
+	@DELETE
+	@Path("/{username}")
+	public Response deleteAccount(@PathParam("username") String username) {
+		accountService.deleteAccount(username);
+		return Response.ok().build();
+	}
 }

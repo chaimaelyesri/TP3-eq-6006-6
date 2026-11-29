@@ -5,6 +5,8 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class HomePlanetName {
 
+	private static final String EARTH = "Earth";
+
 	private String homePlanetName;
 
 	public HomePlanetName(String homePlanetName) {
@@ -13,6 +15,10 @@ public class HomePlanetName {
 
 	public HomePlanetName() {
 
+	}
+
+	public boolean isEarth() {
+		return EARTH.equalsIgnoreCase(homePlanetName);
 	}
 
 	@Override

@@ -41,4 +41,27 @@ public class HibernateAccountRepository implements AccountRepository {
 			throw e;
 		}
 	}
+
+	@Override
+	public void delete(Account account) {
+		Transaction transaction = null;
+
+		try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+			transaction = session.beginTransaction();
+
+			Account persistedAccount = session.get(Account.class, account.getUsername());
+			if (persistedAccount != null) {
+				session.remove(persistedAccount);
+			}
+
+			transaction.commit();
+		} catch (Exception e) {
+			logger.error("Error while trying to delete account with username " + account.getUsername(), e);
+
+			if (transaction != null) {
+				transaction.rollback();
+			}
+			throw e;
+		}
+	}
 }

@@ -19,6 +19,7 @@ import uspace.domain.cruise.hyperdrive.HyperdriveInventory;
 import uspace.domain.cruise.hyperdrive.module.maintenance.HyperdriveMaintenance;
 import uspace.domain.cruise.hyperdrive.module.maintenance.exceptions.EmployeeNotFoundException;
 import uspace.domain.cruise.hyperdrive.module.HyperdriveModule;
+import uspace.domain.cruise.hyperdrive.module.exceptions.InvalidHyperdriveModuleActivationDateException;
 import uspace.domain.cruise.hyperdrive.module.id.HyperdriveModuleId;
 import uspace.domain.cruise.oxygen.Oxygen;
 import uspace.domain.cruise.oxygen.OxygenCalculator;
@@ -30,6 +31,8 @@ import uspace.domain.cruise.zeroGravityExperience.exceptions.ZeroGravityExperien
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -67,6 +70,8 @@ class CruiseTest {
 	private HyperdriveInventory hyperdriveInventoryMock;
 	@Mock
 	private HyperdriveMaintenance hyperdriveMaintenanceMock;
+	@Mock
+	private HyperdriveModule hyperdriveModuleMock;
 	@Mock
 	private Crew crewMock;
 	@Mock
@@ -111,6 +116,34 @@ class CruiseTest {
 		cruise.addCrewMember(ANY_CREW_MEMBER);
 
 		verify(crewMock).addCrewMember(ANY_CREW_MEMBER, cabinAvailabilitiesMock);
+	}
+
+	@Test
+	void givenModuleActivationOutsideCruiseTimeframe_whenAddHyperdriveModule_thenThrowInvalidHyperdriveModuleActivationDateException() {
+		when(hyperdriveModuleMock.isActivationBetween(ANY_DEPARTURE_DATE_TIME, ANY_END_DATE_TIME)).thenReturn(false);
+
+		Executable addHyperdriveModule = () -> cruise.addHyperdriveModule(hyperdriveModuleMock);
+
+		assertThrows(InvalidHyperdriveModuleActivationDateException.class, addHyperdriveModule);
+	}
+
+	@Test
+	void givenModuleActivationOutsideCruiseTimeframe_whenAddHyperdriveModule_thenModuleIsNotAddedToHyperdriveInventory() {
+		when(hyperdriveModuleMock.isActivationBetween(ANY_DEPARTURE_DATE_TIME, ANY_END_DATE_TIME)).thenReturn(false);
+
+		assertThrows(InvalidHyperdriveModuleActivationDateException.class,
+				() -> cruise.addHyperdriveModule(hyperdriveModuleMock));
+
+		verify(hyperdriveInventoryMock, never()).addHyperdriveModule(any());
+	}
+
+	@Test
+	void givenModuleActivationDuringCruiseTimeframe_whenAddHyperdriveModule_thenAddModuleToHyperdriveInventory() {
+		when(hyperdriveModuleMock.isActivationBetween(ANY_DEPARTURE_DATE_TIME, ANY_END_DATE_TIME)).thenReturn(true);
+
+		cruise.addHyperdriveModule(hyperdriveModuleMock);
+
+		verify(hyperdriveInventoryMock).addHyperdriveModule(hyperdriveModuleMock);
 	}
 
 	@Test

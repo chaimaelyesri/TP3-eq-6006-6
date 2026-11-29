@@ -20,4 +20,9 @@ public class InMemoryAccountRepository implements AccountRepository {
 	public void save(Account account) {
 		accounts.put(account.getUsername(), account);
 	}
+
+	@Override
+	public void delete(Account account) {
+		accounts.remove(account.getUsername());
+	}
 }
