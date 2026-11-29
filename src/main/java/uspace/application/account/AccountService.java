@@ -30,11 +30,24 @@ public class AccountService {
 	}
 
 	public AccountDto findAccount(String username) {
+		Account account = findExistingAccount(username);
+
+		return accountAssembler.toDto(account);
+	}
+
+	public void deleteAccount(String username) {
+		Account account = findExistingAccount(username);
+
+		account.validateCanBeDeleted();
+
+		accountRepository.delete(account);
+	}
+
+	private Account findExistingAccount(String username) {
 		Account account = accountRepository.findByUsername(new AccountUsername(username));
 		if (account == null) {
 			throw new AccountNotFoundException();
 		}
-
-		return accountAssembler.toDto(account);
+		return account;
 	}
 }

@@ -65,8 +65,8 @@ public class HyperdriveModule {
 	}
 
 	public boolean hasSameActivationPeriodThan(HyperdriveModule hyperdriveModule) {
-		return isDuringActivation(hyperdriveModule.activationDateTime)
-				|| isDuringActivation(hyperdriveModule.deactivationDateTime);
+		return activationDateTime.isBefore(hyperdriveModule.deactivationDateTime)
+				&& hyperdriveModule.activationDateTime.isBefore(deactivationDateTime);
 	}
 
 	public void addMaintenance(HyperdriveMaintenance maintenance) {
@@ -74,9 +74,5 @@ public class HyperdriveModule {
 			throw new InvalidHyperdriveMaintenanceDurationException();
 		}
 		maintenances.add(maintenance);
-	}
-
-	private boolean isDuringActivation(CruiseDateTime dateTime) {
-		return dateTime.isAfter(activationDateTime) && dateTime.isBefore(deactivationDateTime);
 	}
 }

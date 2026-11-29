@@ -4,6 +4,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import uspace.domain.account.exceptions.AccountCannotBeDeletedException;
 import uspace.domain.cruise.booking.BookingId;
 
 import java.util.ArrayList;
@@ -42,5 +43,15 @@ public class Account {
 
 	public void addBookingId(BookingId id) {
 		bookingIds.add(id);
+	}
+
+	public void validateCanBeDeleted() {
+		if (hasBookings() || homePlanetName.isEarth()) {
+			throw new AccountCannotBeDeletedException();
+		}
+	}
+
+	private boolean hasBookings() {
+		return !bookingIds.isEmpty();
 	}
 }

@@ -48,6 +48,7 @@ public class UspaceMain implements Runnable {
 	private static final double DEFAULT_OVERCONSUMPTION_OXYGEN_TRAVELER_MULTIPLIER = 1.05;
 	private static final Logger logger = LoggerFactory.getLogger(UspaceMain.class);
 	private static Server server;
+	private static CruiseRepository cruiseRepository;
 
 	public static void main(String[] args) {
 		try {
@@ -80,8 +81,8 @@ public class UspaceMain implements Runnable {
 			server.start();
 			logger.info("Server started on port " + PORT);
 
-			CruiseRepository cruiseRepository = getCruiseRepositoryFromContainer(container);
-			initializeCruiseRepositoryWithDefaultCruise(cruiseRepository);
+			cruiseRepository = getCruiseRepositoryFromContainer(container);
+			initializeCruiseRepositoryWithDefaultCruise();
 
 		} catch (Exception e) {
 			logger.error("Error starting server", e);
@@ -93,11 +94,15 @@ public class UspaceMain implements Runnable {
 		server.stop();
 	}
 
+	public static void resetDefaultCruise() {
+		initializeCruiseRepositoryWithDefaultCruise();
+	}
+
 	private CruiseRepository getCruiseRepositoryFromContainer(ServletContainer container) {
 		return container.getApplicationHandler().getInjectionManager().getInstance(CruiseRepository.class);
 	}
 
-	private void initializeCruiseRepositoryWithDefaultCruise(CruiseRepository cruiseRepository) {
+	private static void initializeCruiseRepositoryWithDefaultCruise() {
 		Cruise cruise = new Cruise(new CruiseId(DEFAULT_CRUISE_ID), new CruiseDateTime(DEFAULT_CRUISE_DEPARTURE_DATE),
 				new CruiseDateTime(DEFAULT_CRUISE_END_DATE),
 				new CabinAvailabilities(new CabinAvailabilitiesId(),
