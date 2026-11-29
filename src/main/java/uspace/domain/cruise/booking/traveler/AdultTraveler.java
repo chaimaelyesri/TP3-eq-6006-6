@@ -25,6 +25,11 @@ public class AdultTraveler extends Traveler {
 	}
 
 	@Override
+	protected void earnSportBadge() {
+		earnOneTimeBadge(Badge.SPORTY);
+	}
+
+	@Override
 	public boolean canAccompagnyChildForZeroGravityExperience(ZeroGravityExperience zeroGravityExperience) {
 		return zeroGravityExperience.hasTravelerBooked(id);
 	}

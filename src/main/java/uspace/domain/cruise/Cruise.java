@@ -20,6 +20,7 @@ import uspace.domain.cruise.oxygen.Oxygen;
 import uspace.domain.cruise.oxygen.OxygenCalculator;
 import uspace.domain.cruise.oxygen.OxygenCalculatorFactory;
 import uspace.domain.cruise.oxygen.exceptions.OxygenCalculationDateOutsideCruiseException;
+import uspace.domain.cruise.sport.Sport;
 import uspace.domain.cruise.zeroGravityExperience.ZeroGravityExperience;
 import uspace.domain.cruise.zeroGravityExperience.exceptions.ZeroGravityExperienceBookingTimeException;
 
@@ -118,6 +119,15 @@ public class Cruise {
 		}
 
 		booking.bookZeroGravityExperience(travelerId, zeroGravityExperience);
+	}
+
+	public void bookSport(BookingId bookingId, TravelerId travelerId, Sport sport) {
+		Booking booking = cruiseBookings.findById(bookingId);
+		if (booking == null) {
+			throw new TravelerNotFoundException();
+		}
+
+		booking.bookSport(travelerId, sport);
 	}
 
 	public void addHyperdriveModule(HyperdriveModule hyperdriveModule) {

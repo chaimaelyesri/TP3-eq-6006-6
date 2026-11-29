@@ -1,0 +1,20 @@
+{
+  "sports": [
+    {
+      "name": "Orbital Archery",
+      "cruises": ["TEST_CRUISE", "OTHER_CRUISE"],
+      "audience": "ADULT",
+      "unknownField": "ignored"
+    },
+    {
+      "name": "Space Parkour",
+      "cruises": ["TEST_CRUISE"],
+      "audience": "TEEN"
+    },
+    {
+      "name": "Solar Sail Racing",
+      "cruises": ["OTHER_CRUISE"],
+      "audience": "ALL"
+    }
+  ]
+}

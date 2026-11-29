@@ -9,6 +9,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uspace.domain.cruise.booking.traveler.badge.Badge;
 import uspace.domain.cruise.booking.traveler.exceptions.ZeroGravityExperienceChildCriteriaException;
 import uspace.domain.cruise.oxygen.Oxygen;
+import uspace.domain.cruise.sport.Sport;
+import uspace.domain.cruise.sport.SportAudience;
+import uspace.domain.cruise.sport.SportName;
 import uspace.domain.cruise.zeroGravityExperience.ZeroGravityExperience;
 
 import java.util.ArrayList;
@@ -20,6 +23,8 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ChildTravelerTest {
+	private static final Sport ANY_SPORT_FOR_CHILD = new Sport(new SportName("Meteor Dodgeball"),
+			SportAudience.CHILD);
 	private static final TravelerId ANY_ID = new TravelerId();
 	private static final TravelerId ANY_ADULT_ID = new TravelerId();
 	private static final TravelerId ANY_SENIOR_ID = new TravelerId();
@@ -152,5 +157,28 @@ class ChildTravelerTest {
 	private void givenSeniorWhoBookedZeroGravityExperience() {
 		when(zeroGravityExperience.hasTravelerBooked(ANY_SENIOR_ID)).thenReturn(true);
 		when(zeroGravityExperience.hasTravelerBooked(ANY_ADULT_ID)).thenReturn(false);
+	}
+
+	@Test
+	void givenNoMiniSportyBadge_whenBookSport_thenEarnMiniSportyBadge() {
+		ChildTraveler child = createChildWithBadges();
+
+		child.bookSport(ANY_SPORT_FOR_CHILD);
+
+		assertEquals(List.of(Badge.MINI_SPORTY), child.getBadges());
+	}
+
+	@Test
+	void givenMiniSportyBadge_whenBookSport_thenDoNotEarnAnyBadge() {
+		ChildTraveler child = createChildWithBadges(Badge.MINI_SPORTY);
+
+		child.bookSport(ANY_SPORT_FOR_CHILD);
+
+		assertEquals(List.of(Badge.MINI_SPORTY), child.getBadges());
+	}
+
+	private ChildTraveler createChildWithBadges(Badge... badges) {
+		return new ChildTraveler(new TravelerId(), new TravelerName("Timmy"), new ArrayList<>(List.of(badges)),
+				new Oxygen(100));
 	}
 }

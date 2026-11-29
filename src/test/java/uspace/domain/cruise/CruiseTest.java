@@ -25,6 +25,9 @@ import uspace.domain.cruise.oxygen.Oxygen;
 import uspace.domain.cruise.oxygen.OxygenCalculator;
 import uspace.domain.cruise.oxygen.OxygenCalculatorFactory;
 import uspace.domain.cruise.oxygen.exceptions.OxygenCalculationDateOutsideCruiseException;
+import uspace.domain.cruise.sport.Sport;
+import uspace.domain.cruise.sport.SportAudience;
+import uspace.domain.cruise.sport.SportName;
 import uspace.domain.cruise.zeroGravityExperience.ZeroGravityExperience;
 import uspace.domain.cruise.zeroGravityExperience.exceptions.ZeroGravityExperienceBookingTimeException;
 
@@ -38,6 +41,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CruiseTest {
+	private static final Sport ANY_SPORT = new Sport(new SportName("Galactic Surfing"), SportAudience.ALL);
 
 	private static final CruiseId ANY_CRUISE_ID = new CruiseId("ANY_CRUISE_ID");
 	private static final LocalDateTime ANY_LOCAL_DEPARTURE_DATE_TIME = LocalDateTime.of(2222, 3, 4, 1, 2);
@@ -188,5 +192,23 @@ class CruiseTest {
 		Oxygen requiredOxygen = cruise.calculateRequiredOxygen(ANY_DATE_TIME_DURING_CRUISE);
 
 		assertEquals(ANY_OXYGEN, requiredOxygen);
+	}
+
+	@Test
+	void givenNonExistingBooking_whenBookSport_thenThrowTravelerNotFoundException() {
+		when(cruiseBookingsMock.findById(ANY_BOOKING_ID)).thenReturn(null);
+
+		Executable bookSport = () -> cruise.bookSport(ANY_BOOKING_ID, ANY_TRAVELER_ID, ANY_SPORT);
+
+		assertThrows(TravelerNotFoundException.class, bookSport);
+	}
+
+	@Test
+	void givenExistingBooking_whenBookSport_thenBookingBooksSportForTraveler() {
+		when(cruiseBookingsMock.findById(ANY_BOOKING_ID)).thenReturn(bookingMock);
+
+		cruise.bookSport(ANY_BOOKING_ID, ANY_TRAVELER_ID, ANY_SPORT);
+
+		verify(bookingMock).bookSport(ANY_TRAVELER_ID, ANY_SPORT);
 	}
 }

@@ -1,6 +1,8 @@
 package uspace.api.cruise.booking.traveler;
 
 import jakarta.inject.Inject;
+import uspace.api.cruise.booking.traveler.sportBookingRequest.SportBookingRequest;
+import uspace.api.cruise.booking.traveler.sportBookingRequest.SportBookingRequestValidator;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -15,12 +17,26 @@ public class TravelerResource {
 
 	private final TravelerService travelerService;
 	private final ZeroGravityExperienceRequestValidator zeroGravityExperienceRequestValidator;
+	private final SportBookingRequestValidator sportBookingRequestValidator;
 
 	@Inject
 	public TravelerResource(TravelerService travelerService,
-			ZeroGravityExperienceRequestValidator zeroGravityExperienceRequestValidator) {
+			ZeroGravityExperienceRequestValidator zeroGravityExperienceRequestValidator,
+			SportBookingRequestValidator sportBookingRequestValidator) {
 		this.travelerService = travelerService;
 		this.zeroGravityExperienceRequestValidator = zeroGravityExperienceRequestValidator;
+		this.sportBookingRequestValidator = sportBookingRequestValidator;
+	}
+
+	@POST
+	@Path("/{travelerId}/sports")
+	public Response bookSport(@PathParam("cruiseId") String cruiseId, @PathParam("bookingId") String bookingId,
+			@PathParam("travelerId") String travelerId, SportBookingRequest sportBookingRequest) {
+		sportBookingRequestValidator.validate(sportBookingRequest);
+
+		travelerService.bookSport(cruiseId, bookingId, travelerId, sportBookingRequest.sport);
+
+		return Response.ok().build();
 	}
 
 	@POST
