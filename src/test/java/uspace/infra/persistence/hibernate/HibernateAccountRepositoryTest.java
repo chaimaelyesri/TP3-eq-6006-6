@@ -8,9 +8,13 @@ import uspace.domain.account.AccountUsername;
 import uspace.domain.account.HomePlanetName;
 import uspace.domain.cruise.booking.BookingId;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HibernateAccountRepositoryTest {
 
@@ -28,6 +32,68 @@ class HibernateAccountRepositoryTest {
 	@AfterEach
 	void tearDownSession() {
 		HibernateUtil.shutdown();
+	}
+
+	@Test
+	void givenNoSavedAccount_whenFindByUsername_thenReturnNull() {
+		assertNull(accountRepository.findByUsername(ANY_USERNAME));
+	}
+
+	@Test
+	void givenSavedAccount_whenFindByUsername_thenReturnAccountWithSameUsernameAndHomePlanet() {
+		accountRepository.save(new Account(ANY_USERNAME, ANY_HOME_PLANET));
+
+		Account foundAccount = accountRepository.findByUsername(ANY_USERNAME);
+
+		assertEquals(ANY_USERNAME, foundAccount.getUsername());
+		assertEquals(ANY_HOME_PLANET, foundAccount.getHomePlanetName());
+	}
+
+	@Test
+	void givenSavedAccountWithoutBooking_whenFindByUsername_thenAccountHasNoBookingId() {
+		accountRepository.save(new Account(ANY_USERNAME, ANY_HOME_PLANET));
+
+		Account foundAccount = accountRepository.findByUsername(ANY_USERNAME);
+
+		assertTrue(foundAccount.getBookingIds().isEmpty());
+	}
+
+	@Test
+	void givenSavedAccountWithBookingIds_whenFindByUsername_thenBookingIdsArePersisted() {
+		BookingId bookingId = new BookingId();
+		BookingId otherBookingId = new BookingId();
+		Account account = new Account(ANY_USERNAME, ANY_HOME_PLANET);
+		account.addBookingId(bookingId);
+		account.addBookingId(otherBookingId);
+		accountRepository.save(account);
+
+		Account foundAccount = accountRepository.findByUsername(ANY_USERNAME);
+
+		assertEquals(List.of(bookingId, otherBookingId), foundAccount.getBookingIds());
+	}
+
+	@Test
+	void givenSavedAccountModifiedAndSavedAgain_whenFindByUsername_thenModificationIsPersisted() {
+		accountRepository.save(new Account(ANY_USERNAME, ANY_HOME_PLANET));
+		BookingId newBookingId = new BookingId();
+		Account savedAccount = accountRepository.findByUsername(ANY_USERNAME);
+		savedAccount.addBookingId(newBookingId);
+
+		accountRepository.save(savedAccount);
+
+		assertEquals(List.of(newBookingId), accountRepository.findByUsername(ANY_USERNAME).getBookingIds());
+	}
+
+	@Test
+	void givenTwoSavedAccounts_whenFindByUsername_thenReturnRequestedAccount() {
+		HomePlanetName otherHomePlanet = new HomePlanetName("Jupiter");
+		accountRepository.save(new Account(ANY_USERNAME, ANY_HOME_PLANET));
+		accountRepository.save(new Account(OTHER_USERNAME, otherHomePlanet));
+
+		Account foundAccount = accountRepository.findByUsername(OTHER_USERNAME);
+
+		assertEquals(OTHER_USERNAME, foundAccount.getUsername());
+		assertEquals(otherHomePlanet, foundAccount.getHomePlanetName());
 	}
 
 	@Test
