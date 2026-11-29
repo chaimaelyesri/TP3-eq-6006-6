@@ -1,10 +1,17 @@
 package uspace.domain.cruise.booking.traveler;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import uspace.domain.cruise.booking.traveler.badge.Badge;
 import uspace.domain.cruise.oxygen.Oxygen;
+import uspace.domain.cruise.sport.Sport;
+import uspace.domain.cruise.sport.SportName;
+import uspace.domain.cruise.sport.exceptions.SportAlreadyBookedException;
+import uspace.domain.cruise.sport.exceptions.SportNotBookableException;
 import uspace.domain.cruise.zeroGravityExperience.ZeroGravityExperience;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -24,6 +31,10 @@ public abstract class Traveler {
 	private List<Badge> badges;
 
 	private Oxygen oxygenConsumptionPerMinute;
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@Fetch(FetchMode.SUBSELECT)
+	private List<SportName> bookedSports = new ArrayList<>();
 
 	protected Traveler() {
 
@@ -52,6 +63,29 @@ public abstract class Traveler {
 
 	public List<Badge> getBadges() {
 		return badges;
+	}
+
+	public void bookSport(Sport sport) {
+		if (!sport.isBookableBy(category)) {
+			throw new SportNotBookableException();
+		}
+
+		if (hasBookedSport(sport.getName())) {
+			throw new SportAlreadyBookedException();
+		}
+
+		bookedSports.add(sport.getName());
+		earnSportBadge();
+	}
+
+	public boolean hasBookedSport(SportName sportName) {
+		return bookedSports.contains(sportName);
+	}
+
+	protected abstract void earnSportBadge();
+
+	protected boolean hasBadge(Badge badge) {
+		return badges.contains(badge);
 	}
 
 	public abstract void bookZeroGravityExperience(ZeroGravityExperience zeroGravityExperience,

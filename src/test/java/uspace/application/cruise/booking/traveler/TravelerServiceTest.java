@@ -14,15 +14,26 @@ import uspace.domain.cruise.booking.BookingId;
 import uspace.domain.cruise.booking.traveler.TravelerId;
 import uspace.domain.cruise.dateTime.CruiseDateTime;
 import uspace.domain.cruise.exceptions.CruiseNotFoundException;
+import uspace.domain.cruise.sport.Sport;
+import uspace.domain.cruise.sport.SportAudience;
+import uspace.domain.cruise.sport.SportName;
+import uspace.domain.cruise.sport.SportProvider;
+import uspace.domain.cruise.sport.exceptions.SportNotFoundException;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TravelerServiceTest {
+	private static final String ANY_SPORT_NAME_STR = "Galactic Surfing";
+	private static final SportName ANY_SPORT_NAME = new SportName(ANY_SPORT_NAME_STR);
+	private static final Sport ANY_SPORT = new Sport(ANY_SPORT_NAME, SportAudience.ALL);
 
 	private static final String ANY_CRUISE_ID_STR = "ANY_CRUISE_ID";
 	private static final CruiseId ANY_CRUISE_ID = new CruiseId(ANY_CRUISE_ID_STR);
@@ -41,10 +52,12 @@ class TravelerServiceTest {
 	private LocalDateTimeParser localDateTimeParserMock;
 	@Mock
 	private Cruise cruiseMock;
+	@Mock
+	private SportProvider sportProviderMock;
 
 	@BeforeEach
 	void createTravelerService() {
-		travelerService = new TravelerService(cruiseRepositoryMock, localDateTimeParserMock);
+		travelerService = new TravelerService(cruiseRepositoryMock, localDateTimeParserMock, sportProviderMock);
 	}
 
 	@Test
@@ -87,5 +100,57 @@ class TravelerServiceTest {
 
 	private void givenExistingCruise() {
 		when(cruiseRepositoryMock.findById(ANY_CRUISE_ID)).thenReturn(cruiseMock);
+	}
+
+	@Test
+	void givenNonExistingCruise_whenBookSport_thenThrowCruiseNotFoundException() {
+		givenNonExistingCruise();
+
+		Executable bookSport = () -> travelerService.bookSport(ANY_CRUISE_ID_STR, ANY_BOOKING_ID_STR,
+				ANY_TRAVELER_ID_STR, ANY_SPORT_NAME_STR);
+
+		assertThrows(CruiseNotFoundException.class, bookSport);
+	}
+
+	@Test
+	void givenSportNotAvailableForCruise_whenBookSport_thenThrowSportNotFoundException() {
+		givenExistingCruise();
+		when(sportProviderMock.findSport(ANY_CRUISE_ID, ANY_SPORT_NAME)).thenReturn(Optional.empty());
+
+		Executable bookSport = () -> travelerService.bookSport(ANY_CRUISE_ID_STR, ANY_BOOKING_ID_STR,
+				ANY_TRAVELER_ID_STR, ANY_SPORT_NAME_STR);
+
+		assertThrows(SportNotFoundException.class, bookSport);
+	}
+
+	@Test
+	void givenSportNotAvailableForCruise_whenBookSport_thenCruiseIsNotSaved() {
+		givenExistingCruise();
+		when(sportProviderMock.findSport(ANY_CRUISE_ID, ANY_SPORT_NAME)).thenReturn(Optional.empty());
+
+		assertThrows(SportNotFoundException.class, () -> travelerService.bookSport(ANY_CRUISE_ID_STR,
+				ANY_BOOKING_ID_STR, ANY_TRAVELER_ID_STR, ANY_SPORT_NAME_STR));
+
+		verify(cruiseRepositoryMock, never()).save(any());
+	}
+
+	@Test
+	void givenSportAvailableForCruise_whenBookSport_thenCruiseBooksSportForTraveler() {
+		givenExistingCruise();
+		when(sportProviderMock.findSport(ANY_CRUISE_ID, ANY_SPORT_NAME)).thenReturn(Optional.of(ANY_SPORT));
+
+		travelerService.bookSport(ANY_CRUISE_ID_STR, ANY_BOOKING_ID_STR, ANY_TRAVELER_ID_STR, ANY_SPORT_NAME_STR);
+
+		verify(cruiseMock).bookSport(ANY_BOOKING_ID, ANY_TRAVELER_ID, ANY_SPORT);
+	}
+
+	@Test
+	void givenSportAvailableForCruise_whenBookSport_thenSaveCruise() {
+		givenExistingCruise();
+		when(sportProviderMock.findSport(ANY_CRUISE_ID, ANY_SPORT_NAME)).thenReturn(Optional.of(ANY_SPORT));
+
+		travelerService.bookSport(ANY_CRUISE_ID_STR, ANY_BOOKING_ID_STR, ANY_TRAVELER_ID_STR, ANY_SPORT_NAME_STR);
+
+		verify(cruiseRepositoryMock).save(cruiseMock);
 	}
 }

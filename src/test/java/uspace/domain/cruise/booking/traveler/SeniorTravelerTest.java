@@ -7,6 +7,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uspace.domain.cruise.booking.traveler.badge.Badge;
 import uspace.domain.cruise.oxygen.Oxygen;
+import uspace.domain.cruise.sport.Sport;
+import uspace.domain.cruise.sport.SportAudience;
+import uspace.domain.cruise.sport.SportName;
 import uspace.domain.cruise.zeroGravityExperience.ZeroGravityExperience;
 
 import java.util.ArrayList;
@@ -18,6 +21,8 @@ import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class SeniorTravelerTest {
+	private static final Sport ANY_SPORT_FOR_SENIOR = new Sport(new SportName("Moonlight Yoga"),
+			SportAudience.SENIOR);
 	private static final TravelerId ANY_ID = new TravelerId();
 	private static final TravelerName ANY_NAME = new TravelerName("Bob");
 	private static final List<Badge> ANY_BADGES = new ArrayList<>();
@@ -95,5 +100,37 @@ class SeniorTravelerTest {
 		int numberOfStillGotItBadges = (int) seniorTravelerWithStillGotItBadge.getBadges().stream()
 				.filter(Badge.STILL_GOT_IT::equals).count();
 		assertEquals(expectedNumberOfStillGotItBadges, numberOfStillGotItBadges);
+	}
+
+	@Test
+	void givenNoSportyBadge_whenBookSport_thenEarnSportyBadge() {
+		SeniorTraveler senior = createSeniorWithBadges();
+
+		senior.bookSport(ANY_SPORT_FOR_SENIOR);
+
+		assertEquals(List.of(Badge.SPORTY), senior.getBadges());
+	}
+
+	@Test
+	void givenSportyBadge_whenBookSport_thenEarnSuperSportyBadge() {
+		SeniorTraveler senior = createSeniorWithBadges(Badge.SPORTY);
+
+		senior.bookSport(ANY_SPORT_FOR_SENIOR);
+
+		assertEquals(List.of(Badge.SPORTY, Badge.SUPER_SPORTY), senior.getBadges());
+	}
+
+	@Test
+	void givenSportyAndSuperSportyBadges_whenBookSport_thenDoNotEarnAnyBadge() {
+		SeniorTraveler senior = createSeniorWithBadges(Badge.SPORTY, Badge.SUPER_SPORTY);
+
+		senior.bookSport(ANY_SPORT_FOR_SENIOR);
+
+		assertEquals(List.of(Badge.SPORTY, Badge.SUPER_SPORTY), senior.getBadges());
+	}
+
+	private SeniorTraveler createSeniorWithBadges(Badge... badges) {
+		return new SeniorTraveler(new TravelerId(), new TravelerName("Bob"), new ArrayList<>(List.of(badges)),
+				new Oxygen(100));
 	}
 }

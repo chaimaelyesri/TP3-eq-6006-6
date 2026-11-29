@@ -1,6 +1,11 @@
 package uspace.api;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
+import uspace.api.cruise.booking.traveler.sportBookingRequest.SportBookingRequestValidator;
+import uspace.domain.cruise.sport.SportProvider;
+import uspace.infra.sport.JsonFileSportProvider;
+import uspace.infra.sport.SportJsonAssembler;
 import standardHyperdriveStabilitySystem.StandardHyperdriveStabilitySystem;
 import uspace.api.account.AccountDtoValidator;
 import uspace.api.cruise.oxygen.OxygenCalculationValidator;
@@ -44,6 +49,7 @@ import java.time.format.DateTimeFormatter;
 
 public class ConfigurationServerRest extends AbstractBinder {
 	private final static String LOCAL_DATE_FORMAT = "yyyy-MM-dd";
+	private final static String SPORTS_RESOURCE_PATH = "/data/sports.json";
 	private final static LocalTime HYPERDRIVE_ACTIVATION_TIME = LocalTime.of(1, 0, 0);
 	private static CruiseRepository CruiseRepositoryInstance = new HibernateCruiseRepository();
 	private static AccountRepository AccountRepositoryInstance = new HibernateAccountRepository();
@@ -57,6 +63,9 @@ public class ConfigurationServerRest extends AbstractBinder {
 	protected void configure() {
 		bind(new StandardHyperdriveStabilityValidator(new StandardHyperdriveStabilitySystem()))
 				.to(HyperdriveStabilityValidator.class);
+
+		bind(new JsonFileSportProvider(SPORTS_RESOURCE_PATH, new ObjectMapper(), new SportJsonAssembler()))
+				.to(SportProvider.class);
 
 		bind(new TravelerFactory(ConfigurationsAllCruises.TRAVELERS_OXYGEN_CONSUMPTION_PER_MINUTE))
 				.to(TravelerFactory.class);
@@ -82,6 +91,7 @@ public class ConfigurationServerRest extends AbstractBinder {
 		bindAsContract(OxygenCalculationValidator.class);
 		bindAsContract(CrewMemberDtoValidator.class);
 		bindAsContract(ZeroGravityExperienceRequestValidator.class);
+		bindAsContract(SportBookingRequestValidator.class);
 		bindAsContract(NewBookingDtoValidator.class);
 		bindAsContract(HyperdriveMaintenanceValidator.class);
 		bindAsContract(NewHyperdriveModuleValidator.class);

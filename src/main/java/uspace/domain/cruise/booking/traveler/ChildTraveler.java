@@ -34,6 +34,11 @@ public class ChildTraveler extends Traveler {
 	}
 
 	@Override
+	protected void earnSportBadge() {
+		earnOneTimeBadge(Badge.MINI_SPORTY);
+	}
+
+	@Override
 	public boolean canAccompagnyChildForZeroGravityExperience(ZeroGravityExperience zeroGravityExperience) {
 		return false;
 	}

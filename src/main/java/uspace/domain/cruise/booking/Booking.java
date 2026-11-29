@@ -1,6 +1,7 @@
 package uspace.domain.cruise.booking;
 
 import jakarta.persistence.*;
+import uspace.domain.cruise.sport.Sport;
 import uspace.domain.cruise.booking.traveler.TravelerId;
 import uspace.domain.cruise.booking.traveler.exceptions.TravelerNotFoundException;
 import uspace.domain.cruise.cabin.CabinType;
@@ -72,6 +73,15 @@ public class Booking {
 		}
 
 		traveler.bookZeroGravityExperience(zeroGravityExperience, travelers);
+	}
+
+	public void bookSport(TravelerId travelerId, Sport sport) {
+		Traveler traveler = findTravelerById(travelerId);
+		if (traveler == null) {
+			throw new TravelerNotFoundException();
+		}
+
+		traveler.bookSport(sport);
 	}
 
 	public Oxygen getTotalOxygenConsumptionPerMinutes() {
