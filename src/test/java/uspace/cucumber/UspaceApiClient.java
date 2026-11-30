@@ -46,6 +46,12 @@ public class UspaceApiClient {
 		return given().contentType(ContentType.JSON).body(body).when().post(path);
 	}
 
+	public static Response bookZeroGravityExperience(String cruiseId, String bookingId, String travelerId,
+			Map<String, ?> body) {
+		String path = bookingsPath(cruiseId) + "/" + bookingId + "/travelers/" + travelerId + "/zeroGravityExperiences";
+		return given().contentType(ContentType.JSON).body(body).when().post(path);
+	}
+
 	private static String bookingsPath(String cruiseId) {
 		return "/cruises/" + cruiseId + "/bookings";
 	}
