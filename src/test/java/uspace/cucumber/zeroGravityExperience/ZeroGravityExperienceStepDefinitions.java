@@ -5,6 +5,7 @@ import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 import io.restassured.response.Response;
 import uspace.UspaceMain;
+import uspace.cucumber.BookingFixture;
 import uspace.cucumber.ScenarioContext;
 import uspace.cucumber.UspaceApiClient;
 
@@ -17,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class ZeroGravityExperienceStepDefinitions {
 
 	private static final String ACCOUNT_USERNAME = "zero-g-account";
-	private static final String ANY_HOME_PLANET = "Mars";
 	private static final String NON_EXISTING_ID = "NON_EXISTING_ID";
 	private static final String FILLER_CATEGORY = "ADULT";
 	private static final String VALID_EXPERIENCE_DATE_TIME = "2085-01-20T10:00";
@@ -28,7 +28,7 @@ public class ZeroGravityExperienceStepDefinitions {
 	public void uneReservationAvecLesVoyageurs(List<Map<String, String>> travelers) {
 		List<Map<String, String>> travelerBodies = travelers.stream()
 				.map(row -> Map.of("name", row.get("nom"), "category", row.get("catégorie"))).toList();
-		createBookingWithTravelers(travelerBodies);
+		createBooking(travelerBodies);
 	}
 
 	@Étantdonné("l'expérience zéro gravité de la croisière est complète")
@@ -37,7 +37,7 @@ public class ZeroGravityExperienceStepDefinitions {
 		for (int i = 0; i < UspaceMain.DEFAULT_ZERO_GRAVITY_EXPERIENCE_CAPACITY; i++) {
 			fillers.add(Map.of("name", "Remplisseur " + i, "category", FILLER_CATEGORY));
 		}
-		createBookingWithTravelers(fillers);
+		createBooking(fillers);
 
 		fillers.forEach(filler -> assertEquals(200,
 				bookExperience(filler.get("name"), VALID_EXPERIENCE_DATE_TIME).statusCode()));
@@ -79,27 +79,7 @@ public class ZeroGravityExperienceStepDefinitions {
 		return Map.of("experienceBookingDateTime", experienceBookingDateTime);
 	}
 
-	private void createBookingWithTravelers(List<Map<String, String>> travelerBodies) {
-		String username = ScenarioContext.uniqueUsername(ACCOUNT_USERNAME + "-" + bookingCounter++);
-		assertEquals(201, UspaceApiClient.createAccount(username, ANY_HOME_PLANET).statusCode());
-
-		Response bookingResponse = UspaceApiClient.bookDefaultCruise(username, travelerBodies);
-		assertEquals(201, bookingResponse.statusCode());
-
-		String bookingId = extractBookingId(bookingResponse);
-		ScenarioContext.setBookingId(bookingId);
-		rememberTravelerIds(bookingId);
-	}
-
-	private void rememberTravelerIds(String bookingId) {
-		Response booking = UspaceApiClient.getBooking(bookingId);
-		List<Map<String, Object>> travelers = booking.jsonPath().getList("travelers");
-		travelers.forEach(traveler -> ScenarioContext.setTravelerId((String) traveler.get("name"),
-				(String) traveler.get("id")));
-	}
-
-	private String extractBookingId(Response bookingResponse) {
-		String location = bookingResponse.header("Location");
-		return location.substring(location.lastIndexOf('/') + 1);
+	private void createBooking(List<Map<String, String>> travelerBodies) {
+		BookingFixture.createBookingForDefaultCruise(ACCOUNT_USERNAME + "-" + bookingCounter++, travelerBodies);
 	}
 }
