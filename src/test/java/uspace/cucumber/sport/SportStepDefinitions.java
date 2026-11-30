@@ -6,6 +6,7 @@ import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 import io.restassured.response.Response;
 import uspace.UspaceMain;
+import uspace.cucumber.BookingFixture;
 import uspace.cucumber.ScenarioContext;
 import uspace.cucumber.UspaceApiClient;
 
@@ -18,21 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class SportStepDefinitions {
 
 	private static final String ACCOUNT_USERNAME = "sport-account";
-	private static final String ANY_HOME_PLANET = "Mars";
 	private static final String NON_EXISTING_ID = "NON_EXISTING_ID";
 
 	@Étantdonné("une réservation pour la croisière avec le voyageur {string} de catégorie {string}")
 	public void uneReservationAvecLeVoyageur(String travelerName, String category) {
-		String username = ScenarioContext.uniqueUsername(ACCOUNT_USERNAME);
-		assertEquals(201, UspaceApiClient.createAccount(username, ANY_HOME_PLANET).statusCode());
-
-		Response bookingResponse = UspaceApiClient.bookDefaultCruise(username,
+		BookingFixture.createBookingForDefaultCruise(ACCOUNT_USERNAME,
 				List.of(Map.of("name", travelerName, "category", category)));
-		assertEquals(201, bookingResponse.statusCode());
-
-		String bookingId = extractBookingId(bookingResponse);
-		ScenarioContext.setBookingId(bookingId);
-		rememberTravelerIds(bookingId);
 	}
 
 	@Étantdonné("le voyageur {string} a réservé l'activité sportive {string}")
@@ -92,17 +84,5 @@ public class SportStepDefinitions {
 		assertEquals(200, booking.statusCode());
 		String travelerId = ScenarioContext.getTravelerId(travelerName);
 		return booking.jsonPath().getList("travelers.find { it.id == '" + travelerId + "' }.badges", String.class);
-	}
-
-	private void rememberTravelerIds(String bookingId) {
-		Response booking = UspaceApiClient.getBooking(bookingId);
-		List<Map<String, Object>> travelers = booking.jsonPath().getList("travelers");
-		travelers.forEach(traveler -> ScenarioContext.setTravelerId((String) traveler.get("name"),
-				(String) traveler.get("id")));
-	}
-
-	private String extractBookingId(Response bookingResponse) {
-		String location = bookingResponse.header("Location");
-		return location.substring(location.lastIndexOf('/') + 1);
 	}
 }
